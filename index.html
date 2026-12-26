@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS - YouTube Manager</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#eaf0ff;font-family:Arial,sans-serif}
+header{padding:22px;background:#101a2c;border-bottom:1px solid #263653}
+header h1{margin:0;color:#54a5ff;font-size:27px}
+header p{color:#91a5c5;margin:7px 0 0}
+nav{display:flex;gap:8px;padding:12px;overflow-x:auto;background:#101a2c}
+nav button{background:#1c2a42;color:white;border:0;padding:12px 16px;border-radius:9px;white-space:nowrap}
+nav button.active{background:#2678e8}
+main{padding:16px;max-width:850px;margin:auto}
+.panel{background:#111c30;border:1px solid #263653;border-radius:14px;padding:18px;margin-bottom:15px}
+h2{color:#69adff;margin-top:0}
+h3{margin-bottom:8px}
+.stat{font-size:27px;color:#65b1ff;font-weight:bold}
+.small{color:#9aabc7;font-size:13px}
+input,textarea,select{width:100%;padding:13px;margin:7px 0 13px;background:#091323;color:white;border:1px solid #344968;border-radius:8px;font:inherit}
+textarea{min-height:130px;resize:vertical}
+.action{background:#2678e8;color:white;border:0;border-radius:8px;padding:12px 16px;margin:4px 4px 4px 0;font-weight:bold}
+.secondary{background:#293b57}
+.danger{background:#9c3545}
+.idea{padding:13px;background:#192943;border-radius:9px;margin:9px 0}
+.hidden{display:none}
+.item{padding:12px;border-bottom:1px solid #293b57}
+footer{text-align:center;color:#7185a5;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚡ JARVIS</h1>
+<p>Your personal YouTube command center</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">Home</button>
+<button onclick="showPage('ideas',this)">Ideas</button>
+<button onclick="showPage('scripts',this)">Scripts</button>
+<button onclick="showPage('queue',this)">Upload Queue</button>
+</nav>
+
+<main>
+
+<section id="home">
+<div class="panel">
+<h2>Welcome back, creator.</h2>
+<p>JARVIS is ready to help organize your YouTube channel.</p>
+<p class="small">Your workspace is saved in this browser.</p>
+</div>
+
+<div class="panel">
+<h3>Saved scripts</h3>
+<div class="stat" id="scriptCount">0</div>
+</div>
+
+<div class="panel">
+<h3>Videos in queue</h3>
+<div class="stat" id="queueCount">0</div>
+</div>
+
+<div class="panel">
+<h2>Quick actions</h2>
+<button class="action" onclick="showPage('ideas')">Find video ideas</button>
+<button class="action" onclick="showPage('scripts')">Write a script</button>
+<button class="action" onclick="showPage('queue')">View upload queue</button>
+</div>
+
+<div class="panel">
+<h2>JARVIS status</h2>
+<p>Dashboard: <span style="color:#5cdb9b">Online</span></p>
+<p>YouTube account: Not connected</p>
+<p>Automatic publishing: Not available yet</p>
+</div>
+</section>
+
+<section id="ideas" class="hidden">
+<div class="panel">
+<h2>💡 Video idea generator</h2>
+<label>Choose your video category</label>
+<select id="category">
+<option value="Roblox">Roblox</option>
+<option value="Gaming">Gaming</option>
+<option value="Christmas">Christmas</option>
+<option value="Facts">Interesting facts</option>
+<option value="Stories">Storytelling</option>
+</select>
+<button class="action" onclick="generateIdeas()">Generate ideas</button>
+<div id="ideasList"></div>
+</div>
+</section>
+
+<section id="scripts" class="hidden">
+<div class="panel">
+<h2>📝 Script creator</h2>
+<label>Video title</label>
+<input id="videoTitle" placeholder="Enter your video title">
+<label>Video script</label>
+<textarea id="videoScript" placeholder="Write your video script here..."></textarea>
+<button class="action" onclick="saveScript()">Save script</button>
+<button class="action secondary" onclick="copyScript()">Copy script</button>
+</div>
+<div class="panel">
+<h2>Saved scripts</h2>
+<div id="savedScripts"></div>
+</div>
+</section>
+
+<section id="queue" class="hidden">
+<div class="panel">
+<h2>📅 Upload queue</h2>
+<label>Video name</label>
+<input id="queueTitle" placeholder="Enter video name">
+<button class="action" onclick="addQueue()">Add to queue</button>
+<div id="queueList"></div>
+</div>
+</section>
+
+</main>
+
+<footer>JARVIS YouTube Manager · Version 1.0</footer>
+
+<script>
+let scripts = JSON.parse(localStorage.getItem("jarvisScripts") || "[]");
+let queue = JSON.parse(localStorage.getItem("jarvisQueue") || "[]");
+
+function showPage(page,button){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(page).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(button) button.classList.add("active");
+if(!button){
+document.querySelectorAll("nav button").forEach(b=>{
+if(b.textContent.toLowerCase().includes(page)) b.classList.add("active");
+});
+}
+refresh();
+}
+
+function generateIdeas(){
+let category=document.getElementById("category").value;
+let ideas={
+Roblox:[
+"Rich player vs poor player challenge",
+"Things every Roblox player has experienced",
+"I survived 100 days in a Roblox world",
+"Noob becomes the richest player",
+"Secrets hidden inside popular Roblox games"
+],
+Gaming:[
+"Can I beat this game without taking damage?",
+"Top 10 gaming moments",
+"Things only real gamers understand",
+"I tried the hardest challenge in gaming",
+"Gaming myths tested"
+],
+Christmas:[
+"Christmas traditions around the world",
+"Best Christmas movies ranked",
+"The magic of Christmas explained",
+"Christmas facts you probably didn't know",
+"How Christmas is celebrated in different countries"
+],
+Facts:[
+"10 facts that sound completely fake",
+"Strange things discovered on Earth",
+"Things you use every day but don't understand",
+"Unbelievable facts about space",
+"Animals with amazing abilities"
+],
+Stories:[
+"Every night someone disappears",
+"The mysterious town nobody can leave",
+"A world where nobody can sleep",
+"The last person on Earth",
+"A strange message from the future"
+]
+};
+let list=document.getElementById("ideasList");
+list.textContent="";
+ideas[category].forEach(idea=>{
+let div=document.createElement("div");
+div.className="idea";
+let title=document.createElement("span");
+title.textContent=idea;
+let btn=document.createElement("button");
+btn.className="action secondary";
+btn.textContent="Use idea";
+btn.onclick=()=>{
+document.getElementById("videoTitle").value=idea;
+showPage("scripts");
+};
+div.appendChild(title);
+div.appendChild(document.createElement("br"));
+div.appendChild(btn);
+list.appendChild(div);
+});
+}
+
+function saveScript(){
+let title=document.getElementById("videoTitle").value.trim();
+let content=document.getElementById("videoScript").value.trim();
+if(!title||!content){alert("Enter a title and script first.");return;}
+scripts.push({title,content});
+localStorage.setItem("jarvisScripts",JSON.stringify(scripts));
+document.getElementById("videoTitle").value="";
+document.getElementById("videoScript").value="";
+refresh();
+alert("Script saved!");
+}
+
+function copyScript(){
+let title=document.getElementById("videoTitle").value;
+let content=document.getElementById("videoScript").value;
+if(!title&&!content){alert("Write something first.");return;}
+navigator.clipboard.writeText(title+"\n\n"+content)
+.then(()=>alert("Copied!"))
+.catch(()=>alert("Copy isn't supported here."));
+}
+
+function deleteScript(index){
+scripts.splice(index,1);
+localStorage.setItem("jarvisScripts",JSON.stringify(scripts));
+refresh();
+}
+
+function addQueue(){
+let title=document.getElementById("queueTitle").value.trim();
+if(!title){alert("Enter a video name first.");return;}
+queue.push(title);
+localStorage.setItem("jarvisQueue",JSON.stringify(queue));
+document.getElementById("queueTitle").value="";
+refresh();
+}
+
+function deleteQueue(index){
+queue.splice(index,1);
+localStorage.setItem("jarvisQueue",JSON.stringify(queue));
+refresh();
+}
+
+function refresh(){
+document.getElementById("scriptCount").textContent=scripts.length;
+document.getElementById("queueCount").textContent=queue.length;
+
+let saved=document.getElementById("savedScripts");
+saved.textContent="";
+if(scripts.length===0)saved.textContent="No saved scripts yet.";
+scripts.forEach((s,i)=>{
+let div=document.createElement("div");
+div.className="item";
+let heading=document.createElement("h3");
+heading.textContent=s.title;
+let preview=document.createElement("p");
+preview.className="small";
+preview.textContent=s.content.slice(0,120);
+let del=document.createElement("button");
+del.className="action danger";
+del.textContent="Delete";
+del.onclick=()=>deleteScript(i);
+div.append(heading,preview,del);
+saved.appendChild(div);
+});
+
+let list=document.getElementById("queueList");
+list.textContent="";
+if(queue.length===0)list.textContent="Your upload queue is empty.";
+queue.forEach((title,i)=>{
+let div=document.createElement("div");
+div.className="item";
+let name=document.createElement("span");
+name.textContent=(i+1)+". "+title;
+let del=document.createElement("button");
+del.className="action danger";
+del.textContent="Remove";
+del.onclick=()=>deleteQueue(i);
+div.append(name,del);
+list.appendChild(div);
+});
+}
+
+refresh();
+</script>
+</body>
+</html>
